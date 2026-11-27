@@ -19,7 +19,7 @@ Thainá Tavares Mariano · RA 2025103432\
 **Repositório:** <https://github.com/MarianoThaina/GestaoFrota>\
 **Sistema no ar:** <https://gestaofrota.runasp.net> · Central de Ajuda: <https://gestaofrota.runasp.net/ajuda.html>\
 **Vídeo de demonstração:** [PREENCHER link]\
-**Data:** [PREENCHER] de novembro de 2026
+**Data:** 30 de novembro de 2026
 
 </div>
 
