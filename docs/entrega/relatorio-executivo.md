@@ -6,7 +6,8 @@ subtitle: "Gestão Financeira e Controle de Frota · Relatório Executivo"
 <div class="capa">
 
 **Disciplina:** Projeto Extensionista\
-**Professor(a):** [PREENCHER]\
+**Professor responsável:** Angelo Ávila Mesquita\
+**Cliente:** Pedro Henrique Palmuti Freitas (professor; o sistema foi feito para a empresa dele)\
 **Integrantes:** Thainá Mariano · Hygor Ferreira Barbosa · Paulo Henrique · Teodoro Kauan · [CONFERIR nomes completos e RA]\
 **Repositório:** <https://github.com/MarianoThaina/GestaoFrota>\
 **Sistema no ar:** <https://gestaofrota.runasp.net> · Central de Ajuda: <https://gestaofrota.runasp.net/ajuda.html>\
@@ -18,7 +19,8 @@ subtitle: "Gestão Financeira e Controle de Frota · Relatório Executivo"
 # 1. Resumo executivo
 
 O **FrotaFin** (projeto GestaoFrota) é um sistema para pequenas transportadoras controlarem, num lugar
-só, o dinheiro da empresa e o uso dos veículos. É composto por um **aplicativo Android** (.NET MAUI),
+só, o dinheiro da empresa e o uso dos veículos. Foi desenvolvido como projeto extensionista para a
+empresa do cliente, Pedro Henrique Palmuti Freitas. É composto por um **aplicativo Android** (.NET MAUI),
 uma **API REST** (ASP.NET Core), um **banco SQL Server** (EF Core) e um **site** que roda no navegador,
 sem instalar nada.
 
