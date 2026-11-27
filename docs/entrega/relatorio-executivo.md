@@ -14,7 +14,7 @@ Hygor Ferreira Barbosa · RA 2025103350\
 Kauan Teodoro Lucio · RA 20017001319\
 Luis Felipe Venancio Pimenta · RA 2025103742\
 Paulo Henrique Da Silva Grilo · RA 2025104058\
-Richard [PREENCHER nome completo] · RA [PREENCHER]\
+Richard Gabriel de Oliveira · RA 2023101599\
 Thainá Mariano [CONFERIR nome completo] · RA [PREENCHER]\
 **Repositório:** <https://github.com/MarianoThaina/GestaoFrota>\
 **Sistema no ar:** <https://gestaofrota.runasp.net> · Central de Ajuda: <https://gestaofrota.runasp.net/ajuda.html>\
