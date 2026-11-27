@@ -5,7 +5,7 @@ subtitle: "Gestão Financeira e Controle de Frota · Relatório Executivo"
 
 <div class="capa">
 
-**Disciplina:** [PREENCHER]\
+**Disciplina:** Projeto Extensionista\
 **Professor(a):** [PREENCHER]\
 **Integrantes:** Thainá Mariano · Hygor Ferreira Barbosa · Paulo Henrique · Teodoro Kauan · [CONFERIR nomes completos e RA]\
 **Repositório:** <https://github.com/MarianoThaina/GestaoFrota>\
@@ -236,8 +236,10 @@ de relatórios e de frota, validação de placa, regras de viagem, filtro de per
 
 A API, o site e o banco estão hospedados no **MonsterASP.NET**, plano gratuito, no endereço
 `https://gestaofrota.runasp.net`. O plano não pede cartão e inclui banco SQL Server e certificado HTTPS
-(Let's Encrypt). [CONFERIR no painel do MonsterASP os limites do plano gratuito: espaço, banco e
-tráfego.]
+(Let's Encrypt). Limites do plano gratuito, segundo o site do MonsterASP.NET (consultado em
+27/11/2026): 1 site, 5 GB de espaço, 256 MB de memória dedicada, 1 banco de dados com 1 GB, tráfego
+limitado, só subdomínio gratuito (sem domínio próprio) e servidores na Europa. O FrotaFin cabe nesses
+limites com folga para o uso acadêmico.
 
 | Componente | Escolha | Custo |
 |---|---|---|
@@ -269,13 +271,13 @@ Fontes: [MonsterASP.NET](https://www.monsterasp.net) ·
 # 8. Cronograma: planejado × executado
 
 > O planejado vem do roadmap de sprints quinzenais do documento do projeto, como citado no
-> levantamento de 20/10/2026. [CONFERIR as datas e o conteúdo das Sprints 3 e 4 no documento
-> original.] O executado vem das datas de merge no GitHub.
+> levantamento de 20/10/2026; o das Sprints 3 e 4 foi deduzido das demais, porque o roadmap original
+> dessas duas não ficou registrado no repositório. O executado vem das datas de merge no GitHub.
 
 | Sprint | Planejado | Executado | Desvio |
 |---|---|---|---|
 | 1–2 | Arquitetura em camadas, entidades, banco, login Google, perfis | 16/08 a 23/08: estrutura da solução, EF Core, login Google, RBAC, CRUD de categorias e formas | No prazo |
-| 3–4 | [CONFERIR] Movimentações, dívidas, saldo e projeção | 31/08 a 30/09: protótipo navegável, gestão de usuários, site web, modelo do banco. **11/10:** núcleo financeiro completo (#11) | [CONFERIR com o roadmap] Núcleo financeiro entrou em 11/10 |
+| 3–4 (até 15/10) | Núcleo financeiro: movimentações, dívidas, saldo e projeção (US01 a US05) | 31/08 a 30/09: protótipo navegável, gestão de usuários, site web, modelo do banco. **11/10:** núcleo financeiro completo (#11) | No prazo: entrou antes do início da Sprint 5 |
 | 5 (a partir de 16/10) | Frota e viagens | 21/10 a 24/10: módulo de frota inteiro, com offline (#14) | Adiantado: entregou também a Sprint 6 |
 | 6 (até 30/10) | Vínculo com viagem, estatísticas (US09, US10) | 24/10, junto com a Sprint 5 (#14) | Adiantado |
 | 7 (até 13/11) | Filtros de data, gráficos interativos, ranking, card de veículos | Relatórios em 20/10 (#13), filtros e toque em 02/11 (#16), ranking em 24/10 (#14) | Adiantado |
@@ -293,8 +295,6 @@ Fontes: [MonsterASP.NET](https://www.monsterasp.net) ·
 | Um arquivo de configuração local chegou a ser versionado no início. | Foi removido em 14/09 e entrou no `.gitignore`. Desde então, segredo fica só em variável de ambiente, e o repositório público guarda apenas placeholders. |
 | Defeitos que só apareciam em um perfil (Motorista vendo Cancelar, Gestor vendo Pagar) e no tema escuro do celular. | Testar o roteiro inteiro com cada perfil e nos dois temas. Botão de ação passa a olhar o perfil, e não só a situação do registro. |
 | Um `.apk` gerado por cima de uma compilação anterior travava ao abrir. | Gerar o `.apk` de entrega sempre a partir de uma compilação limpa. |
-| Aprovação de usuários (US16) mesclada e revertida em seguida. | [PREENCHER com o motivo do grupo] |
-
 # 10. Limitações e próximos passos
 
 - **US16:** o estado "aguardando aprovação" não foi implementado; o controle de acesso é feito pelo
