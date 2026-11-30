@@ -18,6 +18,7 @@ Richard Gabriel de Oliveira · RA 2023101599\
 Thainá Tavares Mariano · RA 2025103432\
 **Repositório:** <https://github.com/MarianoThaina/GestaoFrota>\
 **Sistema no ar:** <https://gestaofrota.runasp.net> · Central de Ajuda: <https://gestaofrota.runasp.net/ajuda.html>\
+**Aplicativo Android:** [baixar o FrotaFin.apk](https://github.com/MarianoThaina/GestaoFrota/releases/download/v1.0/FrotaFin.apk)\
 **Vídeo tutorial:** <https://youtu.be/kmA90LkDwNY>\
 **Data:** 30 de novembro de 2026
 
@@ -51,6 +52,20 @@ só o que lhe cabe, e a permissão é conferida também no servidor, não só es
 (seção 3). Os quatro perfis foram testados tela por tela, em tema claro e escuro, e o app passou por
 uma auditoria com os **69 critérios de qualidade do Android**, sem nenhum critério reprovado (seção 6).
 São **95 testes automatizados**, todos passando.
+
+## 1.1 Como o professor pode acessar o aplicativo
+
+O professor pode baixar o aplicativo e testá-lo em um celular com **Android 6.0 ou mais novo**:
+
+1. No celular, baixe o [FrotaFin.apk](https://github.com/MarianoThaina/GestaoFrota/releases/download/v1.0/FrotaFin.apk), publicado na página de Releases do repositório.
+2. Abra o arquivo e toque em **Instalar**. Se o Android pedir, ative **Permitir desta fonte**. Se o Play
+   Protect avisar que o app é desconhecido, toque em **Mais detalhes > Instalar mesmo assim**. O aviso
+   aparece porque o app não está na Play Store.
+3. Abra o **FrotaFin** com internet, digite o e-mail e a senha de uma conta de teste e toque em
+   **Entrar**. O primeiro acesso pode levar até 20 segundos.
+
+Os e-mails e as senhas estão na página **Acesso para avaliação** do PDF da entrega. As senhas não ficam
+no repositório, que é público. As mesmas contas funcionam no site <https://gestaofrota.runasp.net>.
 
 # 2. Detalhamento das funcionalidades criadas
 

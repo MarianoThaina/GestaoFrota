@@ -4,6 +4,7 @@ Aplicativo Android (.NET MAUI) + API REST (ASP.NET Core) + site + SQL Server (EF
 
 - **Sistema no ar:** <https://gestaofrota.runasp.net>
 - **Central de Ajuda:** <https://gestaofrota.runasp.net/ajuda.html>
+- **Baixar o app (Android):** [FrotaFin.apk](https://github.com/MarianoThaina/GestaoFrota/releases/download/v1.0/FrotaFin.apk)
 - **Vídeo tutorial:** <https://youtu.be/kmA90LkDwNY>
 - **Relatório executivo e manual do usuário:** [`docs/entrega`](docs/entrega)
 
@@ -13,8 +14,21 @@ O sistema cobre três frentes, com login por **e-mail e senha** ou **conta Googl
 - **Frota:** veículos, rotas, viagens (com registro offline no celular) e manutenções.
 - **Relatórios:** indicadores, gráficos, rentabilidade e custo/km por rota e veículo, ranking e exportação do período em PDF e CSV.
 
-O app é distribuído como `.apk` para instalar direto no celular Android (ver [Instalar o app no celular](#instalar-o-app-no-celular-apk)).
+O app é distribuído como `.apk` para instalar direto no celular Android (ver [Para o professor: baixar e testar o app](#para-o-professor-baixar-e-testar-o-app)).
 A hospedagem gratuita "dorme" depois de um tempo sem uso: o primeiro acesso pode levar até 20 segundos.
+
+## Para o professor: baixar e testar o app
+
+O aplicativo pode ser usado em um celular com **Android 6.0 ou mais novo**, sem compilar o projeto:
+
+1. No celular, baixe o [FrotaFin.apk](https://github.com/MarianoThaina/GestaoFrota/releases/download/v1.0/FrotaFin.apk).
+2. Abra o arquivo. Se o Android pedir, permita a instalação por essa fonte
+   ([passo a passo com os avisos do Android](#3-permitir-a-instalação)).
+3. Abra o **FrotaFin** com internet e entre com uma das contas de teste.
+
+**Contas de teste:** os e-mails e as senhas estão na página **Acesso para avaliação** do PDF da
+entrega. As senhas não ficam neste repositório, que é público. As mesmas contas funcionam no
+[site](https://gestaofrota.runasp.net).
 
 ## Tecnologias
 
