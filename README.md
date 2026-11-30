@@ -1,24 +1,45 @@
-# Gestão de Frota
+# FrotaFin (projeto GestaoFrota)
 
-Aplicativo mobile (.NET MAUI) + API REST (ASP.NET Core) + SQL Server (EF Core) para gestão financeira e controle de frota.
+Aplicativo Android (.NET MAUI) + API REST (ASP.NET Core) + site + SQL Server (EF Core) para gestão financeira e controle de frota.
 
-O sistema cobre três frentes, com login Google (SSO) e permissões por perfil (RBAC):
+- **Sistema no ar:** <https://gestaofrota.runasp.net>
+- **Central de Ajuda:** <https://gestaofrota.runasp.net/ajuda.html>
+- **Vídeo tutorial:** <https://youtu.be/kmA90LkDwNY>
+- **Relatório executivo e manual do usuário:** [`docs/entrega`](docs/entrega)
+
+O sistema cobre três frentes, com login por **e-mail e senha** ou **conta Google** e permissões por perfil (RBAC):
 
 - **Financeiro:** movimentações com comprovante, dívidas e financiamentos com geração automática de parcelas, saldo atual e projeção de caixa.
 - **Frota:** veículos, rotas, viagens (com registro offline no celular) e manutenções.
-- **Relatórios:** fluxo mensal, despesas por categoria, rentabilidade e custo/km por rota e veículo, com exportação do período.
+- **Relatórios:** indicadores, gráficos, rentabilidade e custo/km por rota e veículo, ranking e exportação do período em PDF e CSV.
 
 O app é distribuído como `.apk` para instalar direto no celular Android (ver [Instalar o app no celular](#instalar-o-app-no-celular-apk)).
+A hospedagem gratuita "dorme" depois de um tempo sem uso: o primeiro acesso pode levar até 20 segundos.
+
+## Tecnologias
+
+| Parte | Tecnologias |
+|---|---|
+| App Android | .NET 10 MAUI, MVVM com CommunityToolkit.Mvvm, navegação com Shell, SQLite (sqlite-net) |
+| API | ASP.NET Core 10, JWT, Google.Apis.Auth, Swagger (Swashbuckle), QuestPDF |
+| Banco de dados | SQL Server com Entity Framework Core 10 (migrations) |
+| Site e Central de Ajuda | HTML, CSS e JavaScript puro, sem framework |
+| Testes | xUnit |
+| Hospedagem | MonsterASP.NET (plano gratuito), com HTTPS |
+
+## Estrutura do projeto
 
 ```
 GestaoFrota.Domain          entidades, enums e a CalculadoraFinanceira (regras puras)
 GestaoFrota.Infrastructure  AppDbContext, configurações EF e migrations
 GestaoFrota.API             controllers REST, JWT, RBAC, Swagger
 GestaoFrota.App             app .NET MAUI (Android) - MVVM, SQLite offline, menu por perfil
-GestaoFrota.Web             páginas web de cadastro (Categorias, Formas, Usuários)
-GestaoFrota.Tests           testes xUnit das regras puras do domínio (só referencia o Domain)
-docs/                       protótipo HTML e documentação do projeto
+GestaoFrota.Web             site (relatórios, movimentações, viagens, cadastros, usuários) e Central de Ajuda, servidos pela API
+GestaoFrota.Tests           testes xUnit das regras puras (referencia o Domain e duas classes puras da API)
+docs/                       relatório executivo, manual, auditoria Android, protótipo e documentação do projeto
 ```
+
+Cada parte tem o seu próprio guia: [app](GestaoFrota.App/README.md), [site](GestaoFrota.Web/README.md) e [documentação do projeto](docs/projeto/README.md).
 
 ## Testes
 
@@ -26,11 +47,15 @@ docs/                       protótipo HTML e documentação do projeto
 dotnet test
 ```
 
-Cobre as regras de negócio que não dependem de banco nem de tela: parcelas e
-projeção de caixa (`CalculadoraFinanceira`), indicadores, fluxo mensal e
+São 95 testes, sobre as regras de negócio que não dependem de banco nem de tela:
+parcelas e projeção de caixa (`CalculadoraFinanceira`), indicadores, fluxo mensal e
 despesas por categoria (`CalculadoraRelatorios`), rentabilidade, custo/km, km/l
-e ranking (`CalculadoraFrota`), placa antiga/Mercosul (`ValidadorPlaca`) e
-hodômetro (`RegrasViagem`). Cada arquivo de teste nomeia a user story que prova.
+e ranking (`CalculadoraFrota`), placa antiga/Mercosul (`ValidadorPlaca`),
+hodômetro (`RegrasViagem`), filtro de período (`PeriodoRelatorio`) e regras de
+senha (`PoliticaSenha`).
+
+O app também passou por uma auditoria com os 69 critérios de qualidade do Android,
+sem nenhum reprovado: [`docs/auditoria-qualidade-android.md`](docs/auditoria-qualidade-android.md).
 
 ## Núcleo financeiro
 
@@ -74,8 +99,19 @@ O Client ID do Google (`Authentication:Google:ClientId`) **não é segredo** e j
 No app, edite `GestaoFrota.App/Services/AppConfig.cs`:
 
 - `GoogleClientId` com o mesmo Client ID usado na API;
-- `ApiPublica` com o endereço HTTPS da API hospedada: é o que o `.apk` de Release usa no celular;
+- `SitePublico` com o endereço HTTPS da hospedagem: dele sai o `ApiPublica`, que o `.apk` de Release usa no celular;
 - no Debug, `ApiBaseUrl` aponta para `http://10.0.2.2:5137/api/` (o emulador enxerga o `localhost` do PC por `10.0.2.2`), e isso não muda.
+
+### Login por e-mail e senha
+
+O Administrador cria a conta em *Usuários* > *+ Novo usuário*, já com o perfil e uma senha inicial (mínimo de 8 caracteres, com letras e números).
+
+- A senha é guardada só como hash (PBKDF2, `PasswordHasher` do ASP.NET Core).
+- A resposta é a mesma para e-mail inexistente e senha errada.
+- 5 erros seguidos bloqueiam o login por senha da conta por 15 minutos, e cada IP tem limite de 10 tentativas por minuto. Definir uma senha nova desfaz o bloqueio da conta.
+- Quem esquece a senha pede ao Administrador uma nova, em *Usuários* > *Definir senha*.
+
+As duas formas de entrar recebem o mesmo JWT. Se já existe uma conta com o e-mail do Google, o login Google entra nela, com o perfil que ela tem.
 
 ### Login Google (SSO)
 
@@ -84,16 +120,16 @@ Um único cliente OAuth do tipo **Aplicativo da Web** serve o site, o app e a AP
 1. Google Cloud Console > Google Auth Platform > Clientes > criar cliente **Aplicativo da Web**.
 2. **Origens JavaScript autorizadas** (login do site): `http://localhost`, `http://localhost:5500` e `https://gestaofrota.runasp.net`.
 3. **URIs de redirecionamento autorizados** (login do app): `https://gestaofrota.runasp.net/api/auth/google/retorno`.
-4. Em **Público**, com o app em modo Teste, cadastre como usuários de teste os e-mails que vão logar (grupo e professor).
+4. Em **Público**, publique o app para aceitar qualquer conta Google (é como está hoje; o Google mostra o aviso de "app não verificado" no primeiro login). Em modo Teste, só entram os e-mails cadastrados como usuários de teste.
 5. A **chave secreta do cliente** vai só na hospedagem da API (`Authentication__Google__ClientSecret`), nunca no repositório.
 
 Como o login do app funciona: o cliente Web do Google não aceita redirecionar para o esquema do app, então o app abre o Google com
 `redirect_uri` = `AppConfig.GoogleRedirectUri` (a API publicada). O Google devolve um código para `GET /api/auth/google/retorno`, a API
 troca o código pelo `id_token` (com a chave secreta) e redireciona para `com.gestaofrota.app://oauth2redirect#id_token=...`
 (`AppConfig.GoogleCallbackUri`, recebido pelo `WebAuthenticationCallbackActivity`). Dali o app chama `POST /api/auth/google` como antes.
-Por isso o login do app, mesmo no emulador, depende da API publicada em HTTPS com a chave secreta configurada.
+Por isso o login Google do app, mesmo no emulador, depende da API publicada em HTTPS com a chave secreta configurada.
 
-Não há confirmação de e-mail própria: quem autentica é o Google, que já entrega o e-mail verificado dentro do `id_token`. Contas novas entram como **Motorista** (`OperadorMotorista`) e só um Administrador promove perfis.
+No login Google, o e-mail já vem verificado dentro do `id_token`. Contas novas criadas por ele entram como **Motorista** (`OperadorMotorista`) e só um Administrador promove perfis.
 
 ## Banco de dados
 
@@ -103,33 +139,74 @@ dotnet ef database update -p GestaoFrota.Infrastructure -s GestaoFrota.API
 
 Isso cria o schema e semeia as categorias padrão (Frete, Combustível, Pedágio, Manutenção, Salários, Financiamento) e as formas de pagamento (Pix, Boleto, Transferência TED, Cartão Corporativo).
 
-As migrations `20261011120000_FinanceiroCore` e `20261021120000_ModuloFrota` foram escritas à mão a partir do snapshot. Se preferir gerar a sua, apague-a (e reverta as mudanças do `AppDbContextModelSnapshot` se já a aplicou) e rode:
+São cinco migrations: `InitialCreate`, `FinanceiroCore`, `ModuloFrota`, `DadosIniciaisEIndiceViagens` e `LoginPorSenha`. Depois de mudar o modelo, gere a próxima com a ferramenta do EF Core:
 
 ```bash
-dotnet ef migrations add ModuloFrota -p GestaoFrota.Infrastructure -s GestaoFrota.API
+dotnet ef migrations add NomeDaMudanca -p GestaoFrota.Infrastructure -s GestaoFrota.API
 ```
 
 Em ambiente hospedado, sem terminal, defina `Database__MigrateOnStartup=true` para aplicar as migrations ao iniciar a API.
 
-## Executando
+## Compilar e executar (passo a passo)
+
+Instale antes os itens de [Pré-requisitos](#pré-requisitos). Os comandos partem da raiz do repositório.
+
+**1. Baixe o projeto e instale as ferramentas:**
 
 ```bash
-# 1) API
-cd GestaoFrota.API
-dotnet run --launch-profile http        # http://localhost:5137  (Swagger em /swagger)
+git clone https://github.com/MarianoThaina/GestaoFrota.git
+cd GestaoFrota
+dotnet workload install maui-android
+dotnet tool install --global dotnet-ef
+```
 
-# 2) App no emulador Android (com o emulador já aberto)
+**2. Configure os segredos**, como em [Configuração](#configuração-sem-versionar-segredos), e volte para a raiz.
+Para que a sua conta Google entre como Administrador no banco local, defina também:
+
+```bash
+dotnet user-secrets set "Seed:AdministradoresEmails:0" "seu-email@gmail.com" --project GestaoFrota.API
+```
+
+**3. Crie o banco:**
+
+```bash
+dotnet ef database update -p GestaoFrota.Infrastructure -s GestaoFrota.API
+```
+
+**4. Compile e rode os testes:**
+
+```bash
+dotnet build GestaoFrota.API
+dotnet test GestaoFrota.Tests
+```
+
+**5. Inicie a API** e deixe este terminal aberto:
+
+```bash
+dotnet run --project GestaoFrota.API --launch-profile http   # http://localhost:5137 (Swagger em /swagger)
+```
+
+**6. Em outro terminal, com o emulador Android aberto, rode o app:**
+
+```bash
 cd GestaoFrota.App
 dotnet build -t:Run -f net10.0-android
 ```
+
+No primeiro acesso, toque em **Entrar com Google** com o e-mail do passo 2. Depois, crie as outras contas em *Usuários*.
+Para abrir o site no computador, veja o [guia do site](GestaoFrota.Web/README.md).
 
 ## Instalar o app no celular (.apk)
 
 O celular não enxerga a API rodando no seu PC: antes de gerar o `.apk`, a API
 precisa estar hospedada num endereço HTTPS e esse endereço tem que estar em
-`AppConfig.ApiPublica` (ver *Configuração*).
+`AppConfig.SitePublico` (ver *Configuração*). Hoje ele aponta para
+`https://gestaofrota.runasp.net/`.
 
 ### 1. Gerar o .apk
+
+Gere sempre a partir de uma compilação limpa: apague antes as pastas `bin` e `obj`
+de `GestaoFrota.App`. Um `.apk` gerado por cima de uma compilação anterior travou ao abrir.
 
 ```bash
 dotnet publish GestaoFrota.App -f net10.0-android -c Release
@@ -170,52 +247,75 @@ Acesso especial > Instalar apps desconhecidos*.
 1. Toque em **Instalar**. Se o Play Protect avisar que o app é desconhecido,
    toque em **Mais detalhes > Instalar mesmo assim** (o app não está na Play
    Store, por isso o aviso).
-2. Abra **Gestão de Frota** e toque em **Entrar com Google**.
+2. Abra o **FrotaFin** e entre com **e-mail e senha** ou toque em **Entrar com Google**.
 3. Na primeira vez em que anexar um comprovante, o app pede permissão para a
    câmera: toque em **Permitir**.
 
-Para atualizar, instale o `.apk` novo por cima: os dados ficam no servidor e o
-login é refeito pelo Google.
+Para atualizar, primeiro envie as viagens que estiverem aguardando envio e depois
+instale o `.apk` novo por cima. Os dados já enviados ficam no servidor.
 
 **Se der errado**
 
 | Sintoma | Causa provável |
 |---|---|
-| "App não instalado" | Já existe uma versão assinada com outra chave: desinstale a antiga e instale de novo. |
+| "App não instalado" | Já existe uma versão assinada com outra chave: envie as viagens que estiverem aguardando envio, desinstale a antiga e instale de novo. |
+| O app demora para entrar na primeira vez | A hospedagem gratuita estava "dormindo": espere até 20 segundos. |
+| "E-mail ou senha incorretos" | Confira os dois ou peça ao Administrador uma senha nova. |
+| "Muitas tentativas erradas" | Login por senha bloqueado por 15 minutos: espere ou peça ao Administrador uma senha nova. |
 | O login abre o Google mas não volta ao app | A API publicada não está em HTTPS, a variável `Authentication__Google__ClientSecret` falta na hospedagem, ou o redirecionamento `https://gestaofrota.runasp.net/api/auth/google/retorno` não está cadastrado no cliente do Google. |
-| "Acesso bloqueado" ou "Login cancelado ou conta sem permissão" | O e-mail não está entre os usuários de teste do Google Auth Platform. |
-| Login feito, mas as telas não carregam | `ApiPublica` errado ou a API fora do ar: abra `<endereço>/swagger` no navegador do celular. |
+| "Acesso bloqueado" no login do Google | O app voltou ao modo Teste no Google Auth Platform e o e-mail não está entre os usuários de teste. |
+| Login feito, mas as telas não carregam | `SitePublico` errado ou a API fora do ar: abra `<endereço>/api/status` no navegador do celular. |
 
 ### Criar os perfis para a demonstração
 
 1. **Administrador automático (seed):** na API hospedada, defina a variável de ambiente
    `Seed__AdministradoresEmails__0=seu-email@gmail.com` (ou preencha `Seed:AdministradoresEmails` no
-   `appsettings.json`). No primeiro login dessa conta, ela vira **Administrador** sozinha. Não precisa de SQL.
-   O avaliador, se tiver o e-mail na lista, também entra como Administrador.
+   `appsettings.json`). Quando essa conta entra (por senha ou pelo Google), ela vira **Administrador** sozinha. No primeiro acesso, use o Google, que cria a conta. Não precisa de SQL.
 2. *(Alternativa manual)* promova direto no banco, uma única vez:
 
    ```sql
    UPDATE Usuarios SET Perfil = 'Administrador' WHERE Email = 'seu-email@gmail.com';
    ```
    (A coluna `Perfil` guarda o nome do enum como texto: `Administrador`, `GestorDeFrota`, `Financeiro` ou `OperadorMotorista`.)
-3. Entre com uma segunda conta Google: ela fica como **Motorista**. Use-a para mostrar o menu restrito.
-4. Daí em diante, o Administrador altera perfis em *Usuários* dentro do app.
+3. Em *Usuários* > *+ Novo usuário*, o Administrador cria uma conta com senha para cada perfil.
+4. Daí em diante, ele troca perfis, define senhas e desativa contas na mesma tela.
 
-## Roteiro do vídeo (app no celular)
+### Menu de cada perfil no app
 
-1. **Login e RBAC (Administrador):** "Entrar com Google" > mostrar o menu lateral completo (Início, Movimentações, Dívidas e Financiamentos, Categorias, Formas de Pagamento, Usuários, Sair).
-2. **Cadastros base:** abrir *Categorias* e *Formas de Pagamento*.
-3. **Navegação dinâmica:** *Sair* > entrar com a conta de **Motorista** > o menu só mostra *Início* e *Sair*, sem módulos financeiros.
-4. **Fluxo financeiro:** sair e voltar como Administrador > *Movimentações* > *Nova movimentação*:
-   - uma **Receita** já recebida (com data de recebimento);
-   - uma **Despesa** pendente, anexando um **comprovante** (câmera ou galeria);
-   - abrir o comprovante na lista.
-5. **Financiamento:** *Dívidas e Financiamentos* > *Novo financiamento* (ex.: 12 x R$ 3.850,00, 1º vencimento no mês seguinte, quitação antecipada informada) > *Salvar e gerar parcelas*.
-6. **Verificação:** a tela da dívida lista as 12 parcelas pendentes (uma por mês). Em *Movimentações* elas aparecem no histórico. No *Início*, mostrar o **Saldo Atual** (só pagos/recebidos) e a **Projeção de caixa** mês a mês. Marque uma parcela como paga e puxe para atualizar para ver o saldo mudar.
+Todos os perfis têm também *Início*, *Ajuda* e *Sair*.
+
+| Módulo | Administrador | Gestor de Frota | Financeiro | Motorista |
+|---|---|---|---|---|
+| Viagens | Sim | Sim | — | Só as próprias (abre direto aqui) |
+| Frota | Sim | Sim | — | Consulta |
+| Rotas | Sim | Sim | — | — |
+| Movimentações; Dívidas e Financiamentos | Sim | Consulta | Sim | — |
+| Relatórios | Sim | Sim | Sim | — |
+| Categorias; Formas de Pagamento | Sim | Consulta | Sim | — |
+| Usuários | Sim | — | — | — |
+
+A API confere a permissão de novo em cada chamada. O passo a passo de cada tela está no
+[manual do usuário](docs/entrega/manual-do-usuario.md) e na Central de Ajuda.
 
 ## Endpoints principais
 
 Enums trafegam como número (Tipo: 1 Receita, 2 Despesa; Status: 1 Pendente, 2 Pago). Exemplos prontos em `GestaoFrota.API/GestaoFrota.API.http`.
+
+### Acesso e cadastros
+
+| Método | Rota | Perfis |
+|---|---|---|
+| POST | `/api/auth/login` (e-mail e senha), `/api/auth/google` (`id_token`) | público |
+| GET | `/api/auth/google/retorno` (volta do login Google do app) | público |
+| GET | `/api/auth/me` | qualquer usuário autenticado |
+| GET | `/api/status` | público |
+| GET/POST | `/api/usuarios` | Administrador |
+| PUT | `/api/usuarios/{id}/senha`, `/perfil` e `/status` | Administrador |
+| GET | `/api/categorias`, `/api/formaspagamento` | todos |
+| POST/PUT | `/api/categorias`, `/api/formaspagamento` | Administrador, Financeiro |
+| DELETE | `/api/categorias/{id}`, `/api/formaspagamento/{id}` (desativação lógica) | Administrador |
+
+### Financeiro e relatórios
 
 | Método | Rota | Perfis |
 |---|---|---|
@@ -230,7 +330,7 @@ Enums trafegam como número (Tipo: 1 Receita, 2 Despesa; Status: 1 Pendente, 2 P
 
 Os três endpoints de relatórios aceitam o mesmo filtro de período: `meses=N` (últimos N, incluindo o atual, padrão 6, máximo 36), `tudo=true` (desde o primeiro registro), `ano=2026` (ano inteiro), `ano=2026&mes=10` (um mês) ou `de=2026-01-15&ate=2026-03-20` (livre). Prioridade: livre > mês/ano > ano > tudo > meses.
 
-O Motorista recebe **403** em todos esses endpoints.
+O Motorista recebe **403** em todos os endpoints de financeiro e relatórios.
 
 ### Frota (US06, US06-b, US07, US08, US09)
 
@@ -253,14 +353,14 @@ Enums: StatusVeiculo 1 Disponivel, 2 EmViagem, 3 EmManutencao · StatusViagem 1 
 | POST | `/api/manutencoes` (gera a despesa e põe o veículo em manutenção, em transação) | Administrador, Gestor |
 | PATCH | `/api/manutencoes/{id}/concluir` (veículo volta a Disponível) | Administrador, Gestor |
 
-`POST /api/movimentacoes` aceita agora `viagemId` e `quantidadeLitros` (US09); `GET /api/movimentacoes?viagemId=` filtra por viagem.
-
 | GET | `/api/relatorios/frota?meses=6` (US10/US13: rentabilidade, custo/km e km/l por rota e por veículo; top 3 rotas lucrativas e top 3 veículos eficientes; veículos em viagem) | Administrador, Gestor, Financeiro |
+
+`POST /api/movimentacoes` aceita `viagemId` e `quantidadeLitros` (US09); `GET /api/movimentacoes?viagemId=` filtra por viagem.
 
 ## Decisões de projeto
 
 - **Offline-first mantido:** categorias e formas continuam em cache SQLite; o histórico de movimentações também fica em cache para consulta offline. Lançar, pagar, estornar, cadastrar dívida e consultar saldo exigem conexão (o app avisa em vez de fingir que salvou).
-- **Navegação Flyout (menu lateral):** comporta os 6 módulos do Administrador sem estourar a barra inferior e permite ocultar por perfil tudo o que o Motorista não pode usar.
+- **Navegação Flyout (menu lateral):** comporta todos os módulos do Administrador sem estourar a barra inferior e permite ocultar por perfil tudo o que o Motorista não pode usar.
 - **Comprovante no banco** (`varbinary(max)`): evita perder arquivos em hospedagens gratuitas com disco efêmero.
 - **Regras de cálculo isoladas** em `GestaoFrota.Domain/Services/CalculadoraFinanceira.cs` e `CalculadoraRelatorios.cs`, sem dependência de banco.
 - **Gráficos sem biblioteca externa:** colunas e rosca da tela de Relatórios são desenhadas com o `GraphicsView` do próprio MAUI (`GestaoFrota.App/Controls/`), o que mantém o app sem dependência nova e com o desenho legível linha a linha.
@@ -270,7 +370,7 @@ Enums: StatusVeiculo 1 Disponivel, 2 EmViagem, 3 EmManutencao · StatusViagem 1 
 - **Viagem é a única escrita offline-first (US08):** o `Id` da viagem nasce no aparelho (Guid), então abrir e encerrar funcionam sem rede: o registro fica no SQLite com `AberturaPendente`/`EncerramentoPendente` e o `ViagemService` reenvia ao abrir a tela de Viagens com conexão. A API trata o reenvio como idempotente (mesmo `Id` devolve a viagem existente; mesmo hodômetro final devolve 200). Veículos e rotas ficam em cache para o motorista escolher sem internet. Manutenção e lançamentos continuam exigindo conexão porque mexem no caixa.
 - **Quilometragem rodada gravada, não calculada:** no encerramento a API valida `final > inicial` (também protegido por check constraint), grava `QuilometragemRodadaKm` e atualiza o `KmAtual` do veículo. Assim os relatórios da US10 somam direto no banco.
 - **Manutenção gera a despesa no mesmo commit (US06-b):** manutenção, movimentação de saída na categoria "Manutenção" e status do veículo entram numa transação; se algo falhar, nada é salvo. A categoria padrão é a semeada pela `InitialCreate`; o cliente pode informar outra.
-- **Estatísticas contam pelo vínculo (US09 → US10):** rentabilidade de uma viagem = entradas vinculadas − saídas vinculadas; custo/km = saídas vinculadas ÷ km rodados; km/l = km rodados ÷ litros dos abastecimentos vinculados. Viagens canceladas ficam de fora; em andamento entram só no financeiro (sem km ainda). O ranking (US13) ordena rotas por rentabilidade total e veículos por menor custo/km, e omite veículo sem km no período em vez de mostrar custo zero. `Frete.ValorFrete` **não** entra na conta, para não somar a receita duas vezes; o time ainda precisa decidir o papel desse campo.
+- **Estatísticas contam pelo vínculo (US09 → US10):** rentabilidade de uma viagem = entradas vinculadas − saídas vinculadas; custo/km = saídas vinculadas ÷ km rodados; km/l = km rodados ÷ litros dos abastecimentos vinculados. Viagens canceladas ficam de fora; em andamento entram só no financeiro (sem km ainda). O ranking (US13) ordena rotas por rentabilidade total e veículos por menor custo/km, e omite veículo sem km no período em vez de mostrar custo zero. `Frete.ValorFrete` **não** entra na conta, para não somar a receita duas vezes: o campo continua no modelo, mas nenhum cálculo o usa.
 - **Placa normalizada:** guardada em maiúscula e sem hífen (`ValidadorPlaca` no domínio), para o índice único não aceitar "ABC-1234" e "ABC1234" como placas diferentes. O app mostra "ABC-1234" para a antiga e "ABC1D23" para a Mercosul.
 
 ## Repositório
@@ -280,8 +380,11 @@ Enums: StatusVeiculo 1 Disponivel, 2 EmViagem, 3 EmManutencao · StatusViagem 1 
 
 ## Limitações conhecidas
 
-- Parte do código foi escrita sem SDK .NET na máquina de autoria; antes de gravar o vídeo, rode `dotnet build` e `dotnet test` e faça um teste completo com o `.apk` num celular real.
+- **US16 parcial:** o estado "aguardando aprovação" não foi implementado. O acesso é controlado pelo perfil inicial Motorista, pela criação de contas pelo Administrador e pela desativação.
+- Não há "Esqueci minha senha" por e-mail: quem redefine a senha é o Administrador.
+- No app, formas de pagamento podem ser criadas e listadas; para editar ou desativar, use o site.
+- No site, movimentações e viagens são só para consulta; o registro é feito no app.
 - Imagens maiores que 5 MB são recusadas (sem compressão automática).
 - A quitação antecipada é armazenada e exibida, mas ainda não há operação que quite a dívida em um único pagamento.
-- A fila offline cobre só viagens (abrir e encerrar). Categorias criadas offline continuam marcadas como pendentes sem rotina de reenvio.
+- A fila offline cobre só viagens (abrir e encerrar). Categorias e formas de pagamento criadas offline ficam marcadas como pendentes, sem rotina de reenvio.
 - O schema do banco é o das migrations do EF Core; o rascunho SQL da Sprint 1 foi removido (ver `GestaoFrota.Database/README.md`).

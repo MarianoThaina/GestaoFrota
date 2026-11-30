@@ -3,7 +3,7 @@ title: "FrotaFin"
 subtitle: "Manual do Usuário"
 ---
 
-> **Versão de 27/11/2026.** Os nomes de botões e telas foram copiados do aplicativo, e as imagens
+> **Versão de 30/11/2026.** Os nomes de botões e telas foram copiados do aplicativo, e as imagens
 > são telas reais do app. A mesma ajuda está on-line, com busca e filtro por perfil, na
 > **Central de Ajuda**: <https://gestaofrota.runasp.net/ajuda.html> (menu > **Ajuda** no app, ou
 > **Precisa de ajuda?** na tela de entrada).
@@ -195,6 +195,8 @@ Menu > **Rotas**: preencha o **Nome da rota** (ex.: "SP → Curitiba"), a **Orig
 **Distância estimada (km)**, e toque em **Adicionar rota**. Use **Editar** para corrigir e
 **Desativar** (só o Administrador) para tirar uma rota que não é mais usada.
 
+![Cadastro e lista de rotas](img/rotas.webp){width=32%}
+
 # Viagens
 
 ## Abrir uma viagem
@@ -299,6 +301,8 @@ sessão, que só é renovada num login novo.
 
 Por segurança, depois de 5 senhas erradas seguidas o login por senha daquela conta fica bloqueado por
 15 minutos. Definir uma senha nova desfaz o bloqueio.
+
+![Gestão de usuários](img/usuarios.webp){width=32%}
 
 # Problemas comuns
 

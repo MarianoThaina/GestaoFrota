@@ -20,3 +20,6 @@ a { color: #0E7C74; text-decoration: none; }
 col { width: auto !important; }
 table { table-layout: auto; }
 td:first-child { white-space: normal; min-width: 22mm; }
+.telas { page-break-inside: avoid; text-align: center; margin: 6px 0 12px; }
+.telas p { margin: 2px 0; }
+.telas img { border: 1px solid #dde2ec; }

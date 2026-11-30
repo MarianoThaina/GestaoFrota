@@ -5,8 +5,8 @@ precisar navegar o código.
 
 | Documento | O que traz |
 |---|---|
-| [estado-atual.md](estado-atual.md) | O que está implementado hoje em cada camada, a situação de cada user story e o que falta configurar para o projeto executar |
-| [pendencias-do-modelo.md](pendencias-do-modelo.md) | Campos e entidades que as user stories pedem e ainda não estão no modelo, com sugestão para cada um |
+| [estado-atual.md](estado-atual.md) | O que está implementado na entrega, as decisões de arquitetura, a situação de cada user story e as limitações |
+| [pendencias-do-modelo.md](pendencias-do-modelo.md) | As dez diferenças achadas entre as user stories e o modelo inicial, e como cada uma ficou na entrega |
 
 O protótipo de telas está em [`../prototipo/`](../prototipo/).
 
