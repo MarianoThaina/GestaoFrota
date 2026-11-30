@@ -11,19 +11,19 @@ subtitle: "Gestão Financeira e Controle de Frota · Relatório Executivo"
 **Integrantes:**\
 Elenara Caroline Xavier · RA 2025103445\
 Hygor Ferreira Barbosa · RA 2025103350\
-Kauan Teodoro Lucio · RA 20017001319\
+Kauan Teodoro Lucio · RA 2017001319\
 Luis Felipe Venancio Pimenta · RA 2025103742\
 Paulo Henrique Da Silva Grilo · RA 2025104058\
 Richard Gabriel de Oliveira · RA 2023101599\
 Thainá Tavares Mariano · RA 2025103432\
 **Repositório:** <https://github.com/MarianoThaina/GestaoFrota>\
 **Sistema no ar:** <https://gestaofrota.runasp.net> · Central de Ajuda: <https://gestaofrota.runasp.net/ajuda.html>\
-**Vídeo de demonstração:** [PREENCHER link]\
+**Vídeo tutorial:** <https://youtu.be/kmA90LkDwNY>\
 **Data:** 30 de novembro de 2026
 
 </div>
 
-# 1. Resumo executivo
+# 1. Visão geral do projeto
 
 O **FrotaFin** (projeto GestaoFrota) é um sistema para pequenas transportadoras controlarem, num lugar
 só, o dinheiro da empresa e o uso dos veículos. Foi desenvolvido como projeto extensionista para a
@@ -52,9 +52,9 @@ só o que lhe cabe, e a permissão é conferida também no servidor, não só es
 uma auditoria com os **69 critérios de qualidade do Android**, sem nenhum critério reprovado (seção 6).
 São **95 testes automatizados**, todos passando.
 
-# 2. Detalhamento dos módulos
+# 2. Detalhamento das funcionalidades criadas
 
-## 2.1 Acesso e perfis (US15 a US18)
+## 2.1 Autenticação e controle de acesso (RBAC) (US15 a US18)
 
 | Funcionalidade | Como funciona |
 |---|---|
@@ -65,7 +65,18 @@ São **95 testes automatizados**, todos passando.
 | Menu por perfil | Menu lateral montado conforme o perfil. O Motorista vê Viagens e Frota (consulta) e abre direto em Viagens. Botões que o perfil não pode usar nem aparecem. |
 | Segurança no servidor | Todo endpoint tem `[Authorize(Roles = …)]`. O Motorista só recebe as próprias viagens, por um filtro na consulta da API. |
 
-## 2.2 Financeiro (US01 a US05)
+<div class="telas">
+
+![Entrada](img/login.webp){width=23%}
+![Menu do Administrador](img/menu-administrador.webp){width=23%}
+![Menu do Gestor de Frota](img/menu-gestor.webp){width=23%}
+![Usuários](img/usuarios.webp){width=23%}
+
+*Entrada, menu do Administrador, menu do Gestor de Frota e gestão de usuários.*
+
+</div>
+
+## 2.2 Caixa e dívidas (US01 a US05)
 
 | Funcionalidade | Como funciona |
 |---|---|
@@ -74,7 +85,18 @@ São **95 testes automatizados**, todos passando.
 | Dívidas e financiamentos | Informados o valor da parcela, a quantidade e o 1º vencimento, a API gera as N parcelas pendentes numa única transação. Se uma falhar, nenhuma é gravada. |
 | Saldo e projeção | O saldo atual soma só o que já foi pago ou recebido. A projeção soma, mês a mês, o saldo mais os pendentes pelo vencimento. Estornadas nunca entram. |
 
-## 2.3 Frota (US06 a US10)
+<div class="telas">
+
+![Início](img/inicio.webp){width=23%}
+![Movimentações](img/movimentacoes-lista.webp){width=23%}
+![Comprovante anexado](img/comprovante-anexado.webp){width=23%}
+![Dívida em aberto](img/dividas.webp){width=23%}
+
+*Saldo e projeção, movimentações, comprovante anexado e financiamento.*
+
+</div>
+
+## 2.3 Frota, manutenção, viagens e hodômetro (US06 a US09)
 
 | Funcionalidade | Como funciona |
 |---|---|
@@ -84,7 +106,18 @@ São **95 testes automatizados**, todos passando.
 | Viagens | Abertura com hodômetro inicial (sugerido a partir do último registrado). O encerramento exige que o hodômetro final seja maior que o inicial, e a quilometragem rodada fica gravada. Administrador e Gestor podem cancelar uma viagem aberta por engano. **Abrir e encerrar funcionam offline:** o registro espera no celular e é reenviado quando a conexão volta. |
 | Vínculo com o financeiro | Uma movimentação pode apontar para a viagem e, se for combustível, para a quantidade de litros. É isso que alimenta as estatísticas. |
 
-## 2.4 Relatórios (US10 a US14)
+<div class="telas">
+
+![Frota](img/frota.webp){width=23%}
+![Rotas](img/rotas.webp){width=23%}
+![Abrir viagem](img/abrir-viagem.webp){width=23%}
+![Encerrar viagem](img/encerrar-viagem.webp){width=23%}
+
+*Veículos, rotas, abertura e encerramento de viagem com o hodômetro.*
+
+</div>
+
+## 2.4 Estatísticas e dashboards (US10 a US14)
 
 | Funcionalidade | Como funciona |
 |---|---|
@@ -94,6 +127,16 @@ São **95 testes automatizados**, todos passando.
 | Frota no período | Rentabilidade, custo/km e km/l por rota e por veículo. O ranking mostra as rotas mais lucrativas e os veículos com menor custo/km. |
 | Exportação | O período filtrado sai em **PDF** (cabeçalho com a marca, resumo e tabela, gerado na API com QuestPDF) ou em **CSV** para planilha. Os dois saem da mesma consulta, então os números batem. |
 
+<div class="telas">
+
+![Relatórios](img/relatorios.webp){width=23%}
+![Gráficos](img/relatorios-graficos.webp){width=23%}
+![Ranking e exportação](img/relatorios-ranking.webp){width=23%}
+
+*Resultado do período, gráficos, ranking e exportação.*
+
+</div>
+
 ## 2.5 Site, Central de Ajuda e identidade visual
 
 - **Site** (`GestaoFrota.Web`, HTML e JavaScript puro, servido pela própria API): entrada com e-mail e
@@ -101,13 +144,25 @@ São **95 testes automatizados**, todos passando.
   e usuários. Permite aos avaliadores usar o sistema sem instalar o app.
 - **Central de Ajuda** pública (`/ajuda.html`): o manual do usuário com busca, filtro "Sou:" por perfil,
   telas reais e problemas comuns. O app abre a ajuda já filtrada para o perfil de quem está logado.
-- **Identidade visual FrotaFin**, a partir de um kit de marca feito pelo grupo no Figma: logo, ícone do
+- **Identidade visual FrotaFin**, a partir de um kit de marca feito pelo Hygor no Figma: logo, ícone do
   app, tela de abertura, cores (azul-marinho `#0B2545`, verde-água `#13A89E`, menta `#E6F4F1`) e a
   fonte Inter, aplicados no app, no site, na ajuda, no manual e no PDF.
 
-# 3. Matriz de rastreabilidade
+# 3. Cobertura e matriz de rastreabilidade de requisitos
 
-Cada user story ligada ao endpoint da API, à tela do app, ao teste automatizado e ao pull request
+**Como cada funcionalidade solicitada foi atendida:**
+
+| Funcionalidade | Como foi atendida | User stories |
+|---|---|---|
+| Controle de caixa | Entradas e saídas com comprovante, saldo atual e projeção mês a mês | US01, US02, US03, US05 |
+| Dívidas | Financiamentos com parcelas geradas numa única transação | US04 |
+| Frotas | Veículos, manutenções e rotas | US06, US06-b, US07 |
+| Viagens | Abertura e encerramento com hodômetro e vínculo com o financeiro | US08, US09 |
+| Resiliência offline | Cache no celular e fila de envio para abrir e encerrar viagens (seção 5) | US08 e requisito não funcional |
+| Dashboards | Indicadores, gráficos, custo por km, ranking e exportação | US10 a US14 |
+| Controle de acesso | Dois tipos de login e quatro perfis, com permissão conferida no servidor. A US16 está parcial | US15 a US18 |
+
+**Matriz completa.** Cada user story ligada ao endpoint da API, à tela do app, ao teste automatizado e ao pull request
 que a entregou. Os testes cobrem as regras puras, que não dependem de banco nem de tela.
 
 | US | Requisito | API | Tela do app | Teste automatizado | PR | Situação |
@@ -142,7 +197,9 @@ que a entregou. Os testes cobrem as regras puras, que não dependem de banco nem
 | Qualidade do app | Auditoria com os 69 critérios de qualidade do Android (seção 6): contraste mínimo de 4,5:1, botões de 48 dp, botão Voltar, permissões mínimas, backup desligado. |
 | Testabilidade | 95 testes xUnit sobre as regras puras: cinco classes do domínio, o filtro de período e a política de senha. |
 
-# 4. Arquitetura
+# 4. Decisões arquiteturais
+
+## 4.1 Visão geral da solução
 
 A solução segue uma arquitetura em camadas. O domínio não conhece o banco, a API não conhece o
 app, e o app e o site só conversam com a API por HTTP.
@@ -179,7 +236,37 @@ app, e o app e o site só conversam com a API por HTTP.
 | `GestaoFrota.Web` | Site e Central de Ajuda. |
 | `GestaoFrota.Tests` | 95 testes xUnit das regras puras. |
 
-**Decisões que mais pesaram**
+## 4.2 Arquitetura do aplicativo: MVVM
+
+O app segue o padrão **MVVM** (Model-View-ViewModel), com a biblioteca `CommunityToolkit.Mvvm`:
+
+| Camada | O que faz | Exemplo |
+|---|---|---|
+| **View** | Tela em XAML, ligada ao ViewModel por data binding | `ViagensPage` |
+| **ViewModel** | Estado da tela e ações dos botões | `ViagensViewModel` |
+| **Model** | Dados exibidos na tela e guardados no cache | `Viagem` |
+| **Service** | Acesso à API, ao SQLite, à sessão e à conexão | `ViagemService` |
+
+Telas, ViewModels e serviços são registrados na **injeção de dependência** (`MauiProgram.cs`). Os
+serviços têm interfaces, o que separa a tela da forma como os dados são obtidos. Um
+`AuthHeaderHandler` inclui o JWT nas chamadas autenticadas, sem repetir esse código em cada serviço.
+
+A solução também aproveita a separação em camadas da **Clean Architecture**: as regras de negócio puras
+ficam no `Domain`, que não depende de banco, API ou tela. Não é uma Clean Architecture completa, porque
+os controllers usam o `AppDbContext` diretamente, o que mantém a solução com menos camadas.
+
+## 4.3 Padrão de navegação: Shell com menu lateral
+
+O app usa o **Shell** do .NET MAUI, com dois tipos de navegação:
+
+- **Menu lateral (Flyout)** para os módulos. Ele comporta todos os módulos do Administrador sem lotar
+  uma barra inferior e mostra só o que o perfil pode usar. O Motorista abre direto em Viagens.
+- **Navegação em pilha** para formulários e detalhes. Eles abrem por cima do módulo, com rotas nomeadas
+  (`Shell.Current.GoToAsync`). Quando é preciso, o `id` do registro vai como parâmetro.
+
+Em um módulo, o botão Voltar leva à tela inicial do perfil antes de sair do app.
+
+## 4.4 Decisões que mais pesaram
 
 - **Regras de cálculo no domínio, sem banco:** podem ser testadas isoladamente e reaproveitadas pela
   API.
@@ -190,7 +277,7 @@ app, e o app e o site só conversam com a API por HTTP.
 - **Ajuda no site, e não dentro do app:** o mesmo texto vale para o app, o site e a apresentação, e
   corrigir uma frase não exige gerar outro `.apk`.
 
-# 5. Persistência e sincronização
+# 5. Estratégia de persistência e sincronização
 
 **Banco central.** SQL Server com o schema versionado pelas migrations do EF Core, aplicadas sozinhas
 quando a API sobe (`Database:MigrateOnStartup`):
@@ -241,7 +328,7 @@ antes de pedir a câmera. O relatório completo, critério a critério, está em
 **Testes automatizados.** 95 testes xUnit, todos passando, sobre as regras puras: cálculos financeiros,
 de relatórios e de frota, validação de placa, regras de viagem, filtro de período e política de senha.
 
-# 7. Infraestrutura e custos
+# 7. Infraestrutura e custos reais
 
 A API, o site e o banco estão hospedados no **MonsterASP.NET**, plano gratuito, no endereço
 `https://gestaofrota.runasp.net`. O plano não pede cartão e inclui banco SQL Server e certificado HTTPS
@@ -277,26 +364,90 @@ ficam só nas variáveis de ambiente da hospedagem (`Jwt__Key`, `Authentication_
 Fontes: [MonsterASP.NET](https://www.monsterasp.net) ·
 [MonsterASP.NET – conexão segura ao MSSQL](https://help.monsterasp.net/books/databases/page/secure-connection-ssltls-to-mssql).
 
-# 8. Cronograma: planejado × executado
+# 8. Cronograma e gestão do projeto
 
-> O planejado vem do roadmap de sprints quinzenais do documento do projeto, como citado no
-> levantamento de 20/10/2026; o das Sprints 3 e 4 foi deduzido das demais, porque o roadmap original
-> dessas duas não ficou registrado no repositório. O executado vem das datas de merge no GitHub.
+## 8.1 Planejado × executado
 
-| Sprint | Planejado | Executado | Desvio |
+> O planejado vem do roadmap do documento do projeto. Ele traz uma data por sprint, sem dizer se é o
+> início ou o fim. Por isso, "atrasado" e "adiantado" só aparecem quando valem nas duas leituras; nos
+> outros casos, a tabela diz que o desvio depende da leitura. O executado vem das datas de commit e de
+> merge no GitHub.
+
+| Sprint (data no roadmap) | Planejado | Executado | Desvio |
 |---|---|---|---|
-| 1–2 | Arquitetura em camadas, entidades, banco, login Google, perfis | 16/08 a 23/08: estrutura da solução, EF Core, login Google, RBAC, CRUD de categorias e formas | No prazo |
-| 3–4 (até 15/10) | Núcleo financeiro: movimentações, dívidas, saldo e projeção (US01 a US05) | 31/08 a 30/09: protótipo navegável, gestão de usuários, site web, modelo do banco. **11/10:** núcleo financeiro completo (#11) | No prazo: entrou antes do início da Sprint 5 |
-| 5 (a partir de 16/10) | Frota e viagens | 21/10 a 24/10: módulo de frota inteiro, com offline (#14) | Adiantado: entregou também a Sprint 6 |
-| 6 (até 30/10) | Vínculo com viagem, estatísticas (US09, US10) | 24/10, junto com a Sprint 5 (#14) | Adiantado |
-| 7 (até 13/11) | Filtros de data, gráficos interativos, ranking, card de veículos | Relatórios em 20/10 (#13), filtros e toque em 02/11 (#16), ranking em 24/10 (#14) | Adiantado |
-| 8 (até 27/11) | Fila offline, aprovação de usuários, menu do Motorista, configuração do Google | Menu do Motorista e fila de viagens em 24/10 (#14); PDF e `.apk` em 09/11 (#18, #20); login Google real e hospedagem em 25/11 (#24 a #26); testes dos 4 perfis, auditoria Android, Central de Ajuda, login por senha e identidade visual de 26 a 27/11 (#27 a #39). Aprovação de cadastro revertida | No prazo, com a US16 parcial |
+| 1 (21/08) | Arquitetura, protótipo, repositório, banco e login Google (US15) | 16 a 23/08: estrutura da solução, EF Core e código inicial do login Google. 31/08: protótipo enviado (#1). 25/11: login Google funcionando de ponta a ponta | Login Google atrasado |
+| 2 (04/09) | Entidades, categorias e formas de pagamento (US01, US02), perfis e restrição de rotas (US16 a US18) | 23/08: entidades, categorias, formas de pagamento e base do controle de acesso. 12/09: gestão de usuários (#4). 24/10: menu do Motorista (#14) | Menu do Motorista atrasado; US16 parcial |
+| 3 (18/09) | Movimentações (US03) | 11/10: movimentações (#11) | Atrasado |
+| 4 (02/10) | Saldo (US05) e dívidas (US04) | 11/10: saldo, projeção e dívidas (#11) | No prazo se a data for o início; atrasado se for o fim |
+| 5 (16/10) | Frota, rotas e viagens (US06 a US08) | 24/10: módulo de frota, com viagens offline (#14) | No prazo se a data for o início; atrasado se for o fim |
+| 6 (30/10) | Vínculo financeiro com viagens e estatísticas (US09, US10) | 24/10, junto com a Sprint 5 (#14) | Adiantado |
+| 7 (13/11) | Dashboards, filtros e exportação em CSV/PDF (US11 a US14) | 20/10: relatórios e CSV (#13). 24/10: ranking (#14). 02/11: filtros e toque nos gráficos (#16). 09/11: PDF (#18) | Adiantado |
+| 8 (27/11) | Só correções, testes de usabilidade, revisão visual e preparação para a banca | 24 a 27/11: configuração do login Google, hospedagem, correções, testes dos 4 perfis e auditoria Android, além de consultas no site, Central de Ajuda, login por senha e identidade visual (#24 a #39) | Escopo maior que o planejado |
+
+## 8.2 Escopo: o que mudou (Scope Creep)
+
+No roadmap, a Sprint 8 era só para correções, testes, revisão visual e preparação para a banca. Mesmo
+assim, três itens fora do plano entraram em 26 e 27/11, por iniciativa do grupo:
+
+- **Login por e-mail e senha:** entrou para termos uma conta pronta de cada perfil na gravação do vídeo e
+  oferecer uma segunda forma de acesso. A US15 pedia para não forçar o uso de e-mail e senha. Por isso, o
+  login Google continuou disponível, e a senha é opcional.
+- **Central de Ajuda:** surgiu quando montamos o manual. Decidimos publicá-lo no site, com busca e filtro
+  por perfil, para facilitar o uso.
+- **Identidade visual:** foi aplicada no final para dar ao projeto uma marca própria e padronizar o app, o
+  site e os documentos.
+
+**Pedidos do cliente.** A US14 aceitava CSV ou PDF. O cliente, Pedro Henrique, pediu o PDF, assim como os
+outros itens de entrega. O sistema exporta nos dois formatos.
+
+**O que ficou de fora.** "Esqueci minha senha" ficou para depois, e o Administrador redefine as senhas. O
+site cobre parte das funções, e a operação completa ficou no app.
+
+**Aprovação de cadastro (US16).** Prevista para a Sprint 2, foi incorporada e revertida em 03/11 (#17 e
+#19). Um erro tinha passado despercebido: a alteração não funcionou como deveria, mas nenhuma mensagem de
+erro aparecia. Com isso, o status "Aguardando Aprovação" não foi entregue. Quem entra pela primeira vez com
+o Google, sem conta já criada, recebe o perfil Motorista, o mais restrito. O Administrador pode mudar o
+perfil ou desativar a conta, mas isso não substitui a aprovação.
+
+## 8.3 O que aprendemos sobre estimativas
+
+**Demorou mais.** As movimentações financeiras (US03) passaram do prazo. O login Google, previsto para a
+Sprint 1, teve o código inicial em agosto, mas só funcionou de ponta a ponta em 25/11. Faltavam a
+configuração no Google e a hospedagem com HTTPS, e foi preciso mudar o retorno do login para passar pela
+API. A publicação também exigiu corrigir uma migration que derrubava a API (erro 500.30).
+
+**Ficou pronto antes.** As estatísticas de frota (Sprint 6) entraram em 24/10. Os gráficos e relatórios
+(Sprint 7) entraram entre 20/10 e 09/11.
+
+**O que faríamos diferente.** Publicaríamos uma versão simples e testaríamos o login no celular já nas
+primeiras sprints. Também incluiríamos configuração, integração e testes nas estimativas e reservaríamos a
+última sprint para correções, porque ainda adicionamos funcionalidades em 26 e 27/11.
+
+## 8.4 Organização da equipe
+
+O grupo fazia **reuniões semanais depois das aulas** e conversava pelo **WhatsApp**. O código ficou no
+**GitHub**, com branches, pull requests e proteção da branch principal. O documento e os slides foram
+compartilhados pelo **Google Docs** e pelo **Google Apresentações**, e a identidade visual foi feita no
+**Figma**. A tabela mostra as responsabilidades de cada integrante.
+
+| Integrante | Principais responsabilidades |
+|---|---|
+| Elenara Caroline Xavier | Cuidou da documentação e do vídeo, junto com o Paulo Henrique. |
+| Hygor Ferreira Barbosa | Responsável pelo front-end, com apoio do Luis Felipe. Fez também o protótipo, o site, os módulos de relatórios e de frota e viagens, os testes, o login por senha e a identidade visual, e participou da documentação e da publicação do sistema. |
+| Kauan Teodoro Lucio | Responsável pelo banco de dados, com apoio do Richard: modelo e script SQL inicial das tabelas. |
+| Luis Felipe Venancio Pimenta | Apoiou o Hygor no front-end. |
+| Paulo Henrique Da Silva Grilo | Implementou a gestão de usuários e o controle por perfil (#4) e cuidou da documentação e do vídeo, junto com a Elenara. |
+| Richard Gabriel de Oliveira | Apoiou o Kauan no banco de dados. |
+| Thainá Tavares Mariano | Criou a estrutura inicial do projeto, com a API, o primeiro login Google, as categorias e as formas de pagamento, e desenvolveu o núcleo financeiro e ajustes de configuração da entrega. |
 
 # 9. Dificuldades e lições aprendidas
 
+## 9.1 Desafios técnicos
+
 | Dificuldade | O que aprendemos |
 |---|---|
-| Parte do código foi escrita em máquinas sem o SDK .NET, então só compilava na máquina de outro integrante. | Separamos o roteiro de teste de cada PR (`docs/projeto/PR-*.md`) e combinamos que quem mescla compila antes. Um pipeline de CI no GitHub teria evitado essa dependência. |
+| Login com Google (OAuth 2.0) no app: o cliente Web do Google não aceita voltar direto para o endereço interno do aplicativo. | O retorno passou a ser feito pela API, em HTTPS. Ela troca o código pelo `id_token`, usando a chave secreta, que nunca vai para o celular, e devolve o usuário ao app. A integração com um serviço externo precisa ser testada no ambiente publicado. |
+| Parte do código foi escrita em máquinas sem o SDK .NET, então só compilava na máquina de outro integrante. | Separamos o roteiro de teste de cada PR (`docs/projeto/PR-*.md`) e a orientação passou a ser compilar antes do merge. Um pipeline de CI no GitHub teria evitado essa dependência. |
 | Migrations escritas à mão a partir do snapshot. Na hospedagem, a API caiu (erro 500.30) porque dados iniciais declarados no modelo não tinham virado migration. | Depois de mexer no modelo, gerar a migration com a ferramenta do EF Core: se o snapshot está certo, ela sai vazia. A migration `DadosIniciaisEIndiceViagens` corrigiu o caso. |
 | Script SQL inicial em PostgreSQL, com o projeto em SQL Server. | Uma fonte só para o schema: as migrations. O script foi removido para não confundir. |
 | Conflitos recorrentes no mesmo arquivo de documentação quando vários PRs ficavam abertos ao mesmo tempo. | PRs menores e mesclados em ordem, e cada PR acrescenta a sua própria seção em vez de editar as dos outros. |
@@ -304,9 +455,32 @@ Fontes: [MonsterASP.NET](https://www.monsterasp.net) ·
 | Um arquivo de configuração local chegou a ser versionado no início. | Foi removido em 14/09 e entrou no `.gitignore`. Desde então, segredo fica só em variável de ambiente, e o repositório público guarda apenas placeholders. |
 | Defeitos que só apareciam em um perfil (Motorista vendo Cancelar, Gestor vendo Pagar) e no tema escuro do celular. | Testar o roteiro inteiro com cada perfil e nos dois temas. Botão de ação passa a olhar o perfil, e não só a situação do registro. |
 | Um `.apk` gerado por cima de uma compilação anterior travava ao abrir. | Gerar o `.apk` de entrega sempre a partir de uma compilação limpa. |
+
+## 9.2 Gestão do tempo e do grupo
+
+**Prazos.** A integração e boa parte dos testes ficaram para a última semana. Em 24/11, montamos um plano
+por etapas até a entrega, testamos os quatro perfis e corrigimos os problemas encontrados.
+
+**Divisão de tarefas.** No início, as responsabilidades individuais não estavam formalizadas, e houve
+sobreposição no front-end. Para não refazer o trabalho, seguimos com a base que já estava pronta. As
+responsabilidades de cada integrante estão na seção 8.4.
+
+**Comunicação.** Conversávamos nas reuniões semanais e pelo WhatsApp. Mesmo assim, PRs abertos ao mesmo
+tempo causaram conflitos, principalmente no mesmo arquivo de documentação, e parte do código foi enviada
+sem ser compilada por quem escreveu. Resolvemos os conflitos, incluímos roteiros de teste em alguns PRs e,
+na reta final, passamos a compilar e testar o projeto antes da entrega.
+
+## 9.3 O que levamos para o mercado de trabalho
+
+Aprendemos que uma funcionalidade só está pronta depois de testada no ambiente em que será usada. Também
+vimos a importância de definir um responsável e critérios de aceite para cada tarefa, fazer PRs pequenos,
+registrar o motivo das decisões e proteger senhas e chaves. Testar com cada perfil revelou erros que não
+apareciam para o Administrador. Para o mercado, levamos a importância de comunicar mudanças cedo,
+controlar o escopo e reservar tempo para integração e testes.
+
 # 10. Limitações e próximos passos
 
-- **US16:** o estado "aguardando aprovação" não foi implementado; o controle de acesso é feito pelo
+- **US16:** o estado "aguardando aprovação" foi revertido e não está na versão entregue; o controle de acesso é feito pelo
   perfil inicial Motorista, pela criação de contas pelo Administrador e pela desativação.
 - **"Esqueci minha senha":** hoje a senha é redefinida pelo Administrador. O envio de e-mail de
   redefinição (por um serviço gratuito como o Brevo) fica como melhoria.
@@ -314,22 +488,3 @@ Fontes: [MonsterASP.NET](https://www.monsterasp.net) ·
   melhorias futuras.
 - **Banco local do app:** a biblioteca SQLite usada tem um alerta de segurança sem versão corrigida
   publicada até a entrega.
-
-# Anexo: telas do aplicativo
-
-<div class="galeria">
-
-![Entrada com e-mail e senha ou Google](img/login.webp){width=30%}
-![Menu do Administrador](img/menu-administrador.webp){width=30%}
-![Início](img/inicio.webp){width=30%}
-![Movimentações](img/movimentacoes-lista.webp){width=30%}
-![Comprovante anexado](img/comprovante-anexado.webp){width=30%}
-![Dívida em aberto](img/dividas.webp){width=30%}
-![Frota](img/frota.webp){width=30%}
-![Abrir viagem](img/abrir-viagem.webp){width=30%}
-![Relatórios](img/relatorios.webp){width=30%}
-![Gráficos](img/relatorios-graficos.webp){width=30%}
-![Ranking e exportação](img/relatorios-ranking.webp){width=30%}
-![Usuários](img/usuarios.webp){width=30%}
-
-</div>

@@ -1,7 +1,6 @@
 # Entrega final
 
-- `relatorio-executivo.md`: fonte do Relatório Executivo. Edite aqui; os trechos `[PREENCHER]`,
-  `[CONFERIR]` e `[CONFIRMAR]` dependem do grupo.
+- `relatorio-executivo.md`: fonte do Relatório Executivo. Edite aqui e gere o PDF de novo.
 - `manual-do-usuario.md`: fonte do Manual do Usuário, em linguagem simples, com os nomes de botão copiados do app.
 - Os PDFs finais são gerados só no fim, quando o texto estiver fechado (comando abaixo).
 

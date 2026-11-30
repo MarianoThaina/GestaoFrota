@@ -1,170 +1,71 @@
-# GestaoFrota.App — App Mobile (.NET MAUI)
+# GestaoFrota.App: aplicativo Android do FrotaFin
 
-Este projeto contém o **código de negócio** do app mobile (Models, Services,
-ViewModels, Views, Shell, DI). Ele foi escrito fora de um `dotnet new maui`
-porque este ambiente não tem o SDK do .NET nem acesso ao NuGet — então não
-dava para gerar/validar o projeto aqui.
+App em .NET MAUI para Android 6.0 ou mais novo. Conversa com a `GestaoFrota.API` por HTTPS e guarda no
+celular os dados necessários para consultas e viagens sem internet.
 
-## Passo a passo para colocar para rodar
+Para instalar as ferramentas, rodar o projeto ou gerar o `.apk`, siga o
+[README principal](../README.md). O app não faz parte da `GestaoFrota.slnx`, então é compilado pela
+própria pasta:
 
-1. **Gere o projeto MAUI oficial** (isso cria automaticamente `Platforms/`
-   com o boilerplate de Android/iOS/MacCatalyst/Windows, ícones, splash
-   screen, `Resources/`, etc.):
+```bash
+cd GestaoFrota.App
+dotnet build -f net10.0-android            # só compila
+dotnet build -t:Run -f net10.0-android     # compila e abre no emulador
+```
 
-   ```bash
-   dotnet new maui -n GestaoFrota.App
-   ```
+## Arquitetura (MVVM)
 
-2. **Substitua/mescle** por cima do projeto gerado:
-   - `GestaoFrota.App.csproj` (o daqui já tem os pacotes NuGet necessários)
-   - As pastas `Models/`, `Services/`, `ViewModels/`, `Views/`
-   - `App.xaml`, `App.xaml.cs`, `AppShell.xaml`, `AppShell.xaml.cs`,
-     `MauiProgram.cs`, `Converters.cs`
+| Pasta | Responsabilidade |
+|---|---|
+| `Views` | Telas em XAML, ligadas ao ViewModel por data binding |
+| `ViewModels` | Estado e ações de cada tela, com `CommunityToolkit.Mvvm` |
+| `Services` | Chamadas à API, login, sessão, conexão e banco local |
+| `Models` | Dados usados nas telas e no cache |
+| `Controls` | Desenho dos gráficos de colunas e de rosca, sem biblioteca externa |
+| `Helpers` | Rotas de navegação, formatação, mensagens de erro e Central de Ajuda |
 
-3. **Adicione o projeto à solução:**
+Serviços, ViewModels e telas são registrados na injeção de dependência, em `MauiProgram.cs`. O
+`AuthHeaderHandler` inclui o JWT nas chamadas autenticadas.
 
-   ```bash
-   dotnet sln GestaoFrota.slnx add GestaoFrota.App/GestaoFrota.App.csproj
-   ```
-   (o `GestaoFrota.slnx` já foi atualizado aqui com a referência.)
+## Navegação
 
-4. **Configure o Google Sign-In** em `Services/AppConfig.cs`:
-   - Crie um OAuth Client ID no [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
-     (tipo "Android"/"iOS" ou "Web", conforme a plataforma).
-   - Preencha `GoogleClientId`.
-   - Registre o esquema de redirecionamento (`com.gestaofrota.app://oauth2redirect`)
-     como *intent filter* no `AndroidManifest.xml` (Android) e como *URL Scheme*
-     no `Info.plist` (iOS/MacCatalyst) — o `dotnet new maui` já cria esses
-     arquivos, você só precisa adicionar o intent filter/URL scheme.
-   - No backend (`GestaoFrota.API/appsettings.json`), configure o mesmo
-     `Authentication:Google:ClientId`.
+O app usa o **Shell** do MAUI:
 
-5. **Ajuste a URL da API** em `Services/AppConfig.cs` (`ApiBaseUrl`) conforme
-   seu ambiente (emulador Android usa `10.0.2.2`, dispositivo físico precisa
-   do IP da máquina na rede local, etc.).
+- **Menu lateral (Flyout):** leva aos módulos. `AppShell.ConfigurarMenuPorPerfil` mostra só o que o
+  perfil pode usar, e o Motorista abre direto em Viagens.
+- **Formulários e detalhes:** abrem por cima do módulo, com rotas nomeadas em `Helpers/Rotas.cs` e
+  `Shell.Current.GoToAsync`. O `id` do registro vai como parâmetro da rota.
+- **Botão Voltar:** em um módulo, volta à tela inicial do perfil antes de sair do app.
 
-6. **Rode:**
+Esconder um item do menu é só uma ajuda visual. Quem garante a permissão é a API.
 
-   ```bash
-   dotnet build -t:Run -f net10.0-android
-   ```
+## Login e sessão
 
-## Revisão do fluxo de login + sessão (item 5 do checklist / seção 8 da Documentação Técnica)
+- **E-mail e senha:** usa `POST /api/auth/login`.
+- **Google:** abre no navegador, volta pela API publicada e usa `POST /api/auth/google`.
+- As duas formas devolvem o mesmo JWT, guardado no `SecureStorage`. Ao abrir, o app confere a sessão
+  em `GET /api/auth/me`.
 
-Esta revisão fechou as lacunas de código que impediam o fluxo descrito na
-seção 8 de funcionar de ponta a ponta:
+O fluxo completo do Google está no [README principal](../README.md#login-google-sso).
 
-1. **Bug corrigido em `LoginViewModel`**: após o login, o código trocava
-   `Application.Current.MainPage`, que **não tem efeito** no modelo
-   multi-window do MAUI usado em `App.xaml.cs` (que cria e controla a
-   `Window` diretamente). A troca de tela agora é feita em
-   `Application.Current.Windows[0].Page`, que é a `Window` real exibida.
-   Sem esse ajuste, o botão "Entrar com Google" completava a autenticação
-   (token salvo), mas a tela continuava presa no Login — exatamente o tipo
-   de falha que só aparece ao rodar no emulador.
-2. **Item 7 da seção 8 implementado** (`GET /api/auth/me`): antes, o app só
-   checava se havia *algum* token salvo (`EstaAutenticadoAsync`) para pular
-   a tela de login. Agora `IAuthService.ValidarSessaoAsync()` chama
-   `GET /api/auth/me` de fato — confirma no backend que o token não expirou
-   e que o usuário continua ativo — e só então libera o `AppShell`. Se a API
-   responder 401, a sessão local é limpa e o usuário volta ao login. Se a
-   API estiver inacessível (offline), a sessão local é mantida, seguindo o
-   padrão offline-first já usado no restante do app.
-3. **Logout de ponta a ponta**: `DashboardPage` agora mostra o usuário
-   logado (nome, e-mail, perfil) via `DashboardViewModel` e tem um botão
-   "Sair" que chama `LogoutAsync()` e volta para o `LoginPage`. Isso fecha o
-   card "Testar logout" do Trello e dá uma evidência visual fácil de
-   gravar (login → dashboard com dados do usuário → sair → volta ao login).
+## Funcionamento sem internet
 
-### O que ainda depende do scaffold oficial (`dotnet new maui`)
+| Ação | Sem internet |
+|---|---|
+| Abrir e encerrar viagem | Funciona. O registro fica no SQLite e é enviado quando a tela Viagens é aberta ou atualizada com conexão |
+| Consultar categorias, formas de pagamento, histórico, veículos, rotas e viagens | Usa os dados já salvos no celular |
+| Lançar, pagar, estornar, cadastrar dívida ou registrar manutenção | Precisa de internet |
 
-Como não há SDK do .NET neste ambiente, os itens abaixo só podem ser feitos
-depois do passo 1 do "Passo a passo" acima, direto nos arquivos gerados:
+A viagem recebe um `Guid` no próprio celular, e a API reconhece um reenvio. Assim, ela não é
+registrada duas vezes. Categorias e formas de pagamento criadas sem internet ficam marcadas como
+pendentes, mas ainda não são reenviadas.
 
-- **Callback do OAuth no Android** — crie
-  `Platforms/Android/WebAuthenticationCallbackActivity.cs`:
+## Configuração
 
-  ```csharp
-  using Android.App;
-  using Android.Content.PM;
-  using Microsoft.Maui.Authentication;
+Fica em `Services/AppConfig.cs`:
 
-  namespace GestaoFrota.App.Platforms.Android;
+- `SitePublico`: endereço da hospedagem, de onde sai o endereço da API usado no `.apk` de Release;
+- `ApiBaseUrl`: em Debug, usa `http://10.0.2.2:5137/api/`, que é a API do computador vista pelo emulador;
+- `GoogleClientId`: Client ID público, o mesmo usado pela API e pelo site.
 
-  [Activity(NoHistory = true, LaunchMode = LaunchMode.SingleTop, Exported = true)]
-  [IntentFilter(new[] { global::Android.Content.Intent.ActionView },
-      Categories = new[] { global::Android.Content.Intent.CategoryDefault, global::Android.Content.Intent.CategoryBrowsable },
-      DataScheme = "com.gestaofrota.app")]
-  public class WebAuthenticationCallbackActivity : WebAuthenticatorCallbackActivity
-  {
-  }
-  ```
-
-- **Callback do OAuth no iOS/MacCatalyst** — em `Platforms/iOS/AppDelegate.cs`
-  (e no `MacCatalyst/AppDelegate.cs`):
-
-  ```csharp
-  public override bool OpenUrl(UIApplication app, NSUrl url, NSDictionary options)
-      => Microsoft.Maui.Authentication.WebAuthenticator.CallbackActivity is null
-          ? base.OpenUrl(app, url, options)
-          : Platform.OpenUrl(app, url, options);
-  ```
-
-  E em `Platforms/iOS/Info.plist` (e MacCatalyst):
-
-  ```xml
-  <key>CFBundleURLTypes</key>
-  <array>
-    <dict>
-      <key>CFBundleURLSchemes</key>
-      <array>
-        <string>com.gestaofrota.app</string>
-      </array>
-    </dict>
-  </array>
-  ```
-
-- **Credenciais reais**: substituir `SEU_GOOGLE_CLIENT_ID.apps.googleusercontent.com`
-  em `Services/AppConfig.cs` e `Authentication:Google:ClientId` em
-  `GestaoFrota.API/appsettings.json` pelo Client ID real criado no Google
-  Cloud Console, e `Jwt:Key` em `appsettings.json` por uma chave forte
-  (mínimo 32 caracteres) — os valores atuais são placeholders de
-  desenvolvimento e o login real não funciona sem eles.
-
-### Para fechar o item 5 do checklist definitivamente
-
-Depois dos passos acima, rode `dotnet build -t:Run -f net10.0-android` com
-o emulador aberto e grave: tela de login → toque em "Entrar com Google" →
-tela de consentimento do Google → volta ao app já no Dashboard mostrando
-nome/e-mail/perfil → feche e reabra o app (sessão deve persistir sem pedir
-login de novo) → toque em "Sair" (deve voltar ao Login). Esse vídeo/prints é
-a evidência que os dois documentos citam como pendente.
-
-## O que já está implementado (Sprints 1 e 2)
-
-- **Arquitetura**: MVVM com `CommunityToolkit.Mvvm`, separação em
-  Models/Services/ViewModels/Views, injeção de dependência via `MauiProgram`.
-- **Login Google (OAuth2)**: `GoogleAuthService` usa `WebAuthenticator` para
-  autenticar no Google e troca o `id_token` pelo JWT da API
-  (`POST /api/auth/google`). Sessão salva com `SecureStorage`.
-- **RBAC**: o perfil do usuário logado (`UsuarioLogado.Perfil`) controla a
-  exibição de ações de escrita nas telas (ex.: `PodeGerenciar` em
-  `CategoriasViewModel`/`FormasPagamentoViewModel`). A validação real e
-  definitiva continua sendo feita no backend via `[Authorize(Roles = ...)]`.
-- **Offline-First**: `LocalDatabaseService` usa SQLite local como cache;
-  `CategoriaService`/`FormaPagamentoService` sempre leem do cache local e
-  sincronizam com a API em segundo plano quando há conexão. Registros criados
-  offline ficam marcados como `PendenteSincronizacao` até serem confirmados.
-- **Protótipo de UI/UX**: telas de Login, Categorias e Formas de Pagamento
-  funcionais (XAML), com Shell de navegação por abas.
-
-## O que falta (próximas sprints, conforme roadmap do PDF)
-
-- Sprint 5–6: cadastro de frota, rotas, viagens, hodômetros.
-- Sprint 6: vínculo entre movimentações financeiras e viagens.
-- Sprint 7: dashboards, gráficos, exportação de relatórios.
-- Sprint 8: testes de usabilidade, revisão de UI, lançamento.
-- Rotina de sincronização em segundo plano para reenviar registros
-  `PendenteSincronizacao` automaticamente quando a conectividade voltar
-  (hoje a sincronização de leitura acontece a cada `ListarAsync`, mas o
-  reenvio automático dos pendentes ainda precisa ser implementado).
+Nenhum segredo fica no app.
